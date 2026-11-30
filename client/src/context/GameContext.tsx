@@ -108,7 +108,7 @@ type GameContextValue = {
   getTradeQuote: (stock: Stock, tradeType: "buy" | "sell", quantity?: number) => {
     basePrice: number; effectivePrice: number; slippage: number; total: number;
   };
-  /** Start a new run. Resolves false (with `error` set) if it failed. */
+  /** Start a challenge or resume the player's only Infinite run. */
   resetAccount: (mode?: GameMode) => Promise<boolean>;
   /** Spend cash (negative amounts only). Resolves false if it was refused. */
   addCash: (amount: number) => Promise<boolean>;
@@ -827,14 +827,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     setLoading(true);
     try {
-      // The server picks the new run's seed.
+      // Infinite mode resumes the existing run; only new runs get a new seed.
       const { data, error: resetError } = await supabase.rpc("start_new_game_with_mode", {
         target_game_mode: nextMode,
       });
       if (resetError) throw resetError;
 
       const nextSession = data as GameSession;
-      localStorage.setItem(marketPhaseStorageKey(nextSession.id), "market_open");
       await applySession(nextSession);
       setLatestBill(null);
       setError(null);

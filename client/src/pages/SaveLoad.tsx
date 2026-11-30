@@ -390,7 +390,9 @@ export default function SaveLoad() {
                 Day {slot.game_day} · {slot.game_mode === "limited_30" ? "30-Day" : "Infinite"} · {money(slot.net_worth)} net worth
               </Typography>
               <Typography sx={{ fontSize: 14, color: D.t2 }}>
-                {slot.game_day >= trading.gameDay
+                {slot.game_mode !== trading.gameMode
+                  ? `Loading switches to ${slot.game_mode === "infinite" ? "your Infinite run" : "a 30-Day Challenge"} and replaces its progress with this save.`
+                  : slot.game_day >= trading.gameDay
                   ? `Loading replaces your current run (Day ${trading.gameDay}) with this save.`
                   : `Your current run is on Day ${trading.gameDay}. Loading replaces it with this save; progress since Day ${slot.game_day} will be lost.`}
               </Typography>

@@ -2,12 +2,11 @@ import StarBorderIcon from "@mui/icons-material/StarBorder";
 import { Box, Button, ButtonBase, Stack, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 import { Line, LineChart, ResponsiveContainer, YAxis } from "recharts";
-import { MARKET_CHART_DAYS } from "../data/marketHistory";
 import { Stock, StockPriceHistory } from "../data/mockStocks";
 import { CARD, D, MONO, isFlat, money, pct } from "../theme/design";
 
 function StockSparkline({ stock, history }: { stock: Stock; history: readonly StockPriceHistory[] }) {
-  const data = history.slice(-MARKET_CHART_DAYS);
+  const data = history.slice(-15);
   if (data.length === 0) return <Box />;
 
   const first = data[0];

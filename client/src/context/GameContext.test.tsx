@@ -117,6 +117,26 @@ test('a captured stock object cannot supply a stale quote', () => {
   expect(game.getTradeQuote({ ...stock, currentPrice: 0.01 }, 'buy').basePrice).toBe(stock.currentPrice);
 });
 
+test('returning to Infinite mode preserves its day, cash, holdings and closed market', async () => {
+  mockRpc.mockImplementationOnce(async () => {
+    mockSession = { ...mockSession, id: 'infinite-run', game_mode: 'infinite', current_day: 42, cash_balance: 1234 };
+    delete mockSession.market_phase;
+    mockHoldings = [{ quantity: 3, average_purchase_price: 95, stocks: { symbol: 'GVE', company_name: 'Grid' } }];
+    return { data: mockSession, error: null };
+  });
+  localStorage.setItem('stockpilot-market-phase:infinite-run', 'after_hours:42');
+
+  await act(async () => { expect(await game.resetAccount('infinite')).toBe(true); });
+
+  expect(game.sessionId).toBe('infinite-run');
+  expect(game.gameDay).toBe(42);
+  expect(game.account.cash).toBe(1234);
+  expect(game.account.holdings[0].shares).toBe(3);
+  expect(game.marketPhase).toBe('after_hours');
+  expect(localStorage.getItem('stockpilot-market-phase:infinite-run')).toBe('after_hours:42');
+  expect(advanceSessionDay).not.toHaveBeenCalled();
+});
+
 test('rapid trade clicks share one in-flight guard and failed trades preserve cash', async () => {
   const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
   await act(async () => {

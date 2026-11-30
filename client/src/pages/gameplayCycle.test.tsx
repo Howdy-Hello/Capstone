@@ -8,6 +8,7 @@ import { getNewsForGameDay, getStockHistoryBySymbol, getStocksForGameDay } from 
 import { buildMarketPrelude } from '../data/marketPrelude';
 
 let mockPhase = 'market_open';
+let mockGameMode = 'limited_30';
 let mockNews = getNewsForGameDay(2, 'STOCKPILOT').slice(0, 1);
 let mockBackgroundNews: typeof mockNews = [];
 const mockStocks = getStocksForGameDay(2, 'STOCKPILOT');
@@ -21,8 +22,9 @@ const mockRelatedNews = Array.from({ length: 5 }, (_, index) => ({ ...mockYester
 const mockClose = jest.fn().mockResolvedValue(undefined);
 const mockAdvance = jest.fn().mockResolvedValue(undefined);
 const mockSync = jest.fn().mockResolvedValue(undefined);
+const mockReset = jest.fn().mockResolvedValue(true);
 const mockTrading = () => ({
-  sessionId: 'run', gameDay: 2, gameMode: 'limited_30', maxGameDay: 30, marketStartDate: '2026-01-16',
+  sessionId: 'run', gameDay: 2, gameMode: mockGameMode, maxGameDay: mockGameMode === 'limited_30' ? 30 : null, marketStartDate: '2026-01-16',
   marketPhase: mockPhase, isGameComplete: false, loading: false, verifiedRun: true,
   account: { cash: 1900, holdings: [{ symbol: mockStock.symbol, shares: 1, averageCost: 100 }] },
   stocks: mockMarketStocks, news: mockNews, newsHistory: [...mockNews, mockYesterday, ...mockBackgroundNews],
@@ -31,6 +33,7 @@ const mockTrading = () => ({
   getStock: () => mockStock, getRelatedNews: () => mockRelatedNews,
   getTradeQuote: () => ({ total: 100, fee: 0, subtotal: 100 }),
   closeMarket: mockClose, setGameDay: mockAdvance, syncSessionValue: mockSync,
+  resetAccount: mockReset,
 });
 
 jest.mock('recharts', () => {
@@ -67,6 +70,7 @@ let container: HTMLDivElement;
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   mockPhase = 'market_open';
+  mockGameMode = 'limited_30';
   mockWatchlist = [];
   mockMarketStocks = [mockStock];
   mockSearchParams = new URLSearchParams();
@@ -75,6 +79,7 @@ beforeEach(() => {
   mockClose.mockReset().mockResolvedValue(undefined);
   mockAdvance.mockReset().mockResolvedValue(undefined);
   mockSync.mockReset().mockResolvedValue(undefined);
+  mockReset.mockReset().mockResolvedValue(true);
   localStorage.clear();
   container = document.createElement('div');
   document.body.append(container);
@@ -83,6 +88,27 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
+});
+
+test('Infinite mode has no button to start another Infinite run', async () => {
+  mockGameMode = 'infinite';
+  await act(async () => { root.render(<Game />); });
+  const labels = Array.from(container.querySelectorAll('button')).map(button => button.textContent);
+  expect(labels).toContain('New 30-Day run');
+  expect(labels).not.toContain('New Infinite run');
+  expect(labels).not.toContain('Continue Infinite run');
+});
+
+test('a challenge offers to continue the existing Infinite run', async () => {
+  await act(async () => { root.render(<Game />); });
+  const resume = Array.from(container.querySelectorAll('button')).find(button => button.textContent === 'Continue Infinite run')!;
+  await act(async () => { resume.click(); });
+  const dialog = document.querySelector('[role="dialog"]')!;
+  expect(dialog.textContent).toContain('Return to your Infinite run?');
+  expect(dialog.textContent).toContain('continues where you left off');
+  const confirm = Array.from(dialog.querySelectorAll('button')).find(button => button.textContent === 'Continue Infinite run')!;
+  await act(async () => { confirm.click(); });
+  expect(mockReset).toHaveBeenCalledWith('infinite');
 });
 
 test.each(['market_open', 'after_hours'])('%s shows today articles with the correct trade and transition controls', async (phase) => {

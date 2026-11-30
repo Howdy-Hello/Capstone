@@ -518,19 +518,23 @@ export default function Game() {
       )}
       <ConfirmDialog
         open={newRunConfirm !== null}
-        title={newRunConfirm === "limited_30" ? "Start a new 30-Day run?" : "Start a new Infinite run?"}
-        confirmLabel="Start new run"
+        title={newRunConfirm === "limited_30" ? "Start a new 30-Day run?" : "Return to your Infinite run?"}
+        confirmLabel={newRunConfirm === "limited_30" ? "Start new run" : "Continue Infinite run"}
         tone="danger"
         secondaryAction={{ label: "Save first", onClick: () => { setNewRunConfirm(null); navigate("/save-load"); } }}
         onConfirm={confirmNewRun}
         onClose={() => setNewRunConfirm(null)}
       >
         <Typography component="p" sx={{ fontSize: 14, color: D.t2, mb: 1.5 }}>
-          Your current {modeLabel} run ends here and can't be resumed:{" "}
+          {gameMode === "infinite" ? "Your Infinite run will be paused:" : "Your current 30-Day run will be replaced:"}{" "}
           <Box component="strong" sx={{ color: D.t1 }}>Day {gameDay}, net worth {money(netWorth)}</Box>.
         </Typography>
         <Typography component="p" sx={{ fontSize: 14, color: D.t2 }}>
-          Save it first if you might want to come back to it. The new run starts on Day 1 with fresh cash and uses one of today's run starts.
+          {newRunConfirm === "infinite"
+            ? "Your Infinite run continues where you left off. Save this challenge first if you might want to come back to it."
+            : gameMode === "infinite"
+              ? "You can return to your Infinite run at any time. The challenge starts on Day 1 with fresh cash and uses one of today's run starts."
+              : "Save it first if you might want to come back to it. The new run starts on Day 1 with fresh cash and uses one of today's run starts."}
         </Typography>
       </ConfirmDialog>
       {DEV_CONSOLE_ENABLED && (
@@ -568,9 +572,9 @@ export default function Game() {
                   {isGameComplete ? "Run Complete" : advanceLabel}
                 </Button>
                 {!isGameComplete && ([
-                  { mode: "infinite", label: "New Infinite run", icon: <AllInclusiveIcon /> },
+                  { mode: "infinite", label: "Continue Infinite run", icon: <AllInclusiveIcon /> },
                   { mode: "limited_30", label: "New 30-Day run", icon: <TimerIcon /> },
-                ] as const).map(({ mode, label, icon }) => (
+                ] as const).filter(({ mode }) => mode !== "infinite" || gameMode !== "infinite").map(({ mode, label, icon }) => (
                   <Button key={mode} variant="outlined" startIcon={icon} onClick={() => setNewRunConfirm(mode)} disabled={newRunDisabled}
                     sx={{ minHeight: 44, color: D.t2, borderColor: D.borderHi, fontWeight: 700, textTransform: "none", borderRadius: 1.5 }}>
                     {label}
@@ -684,7 +688,7 @@ export default function Game() {
                 </Button>
                 <Button onClick={() => { void trading.resetAccount("infinite"); }} disabled={newRunDisabled} startIcon={<AllInclusiveIcon />}
                   sx={{ color: D.brandText, border: `1px solid ${D.brandBd}`, fontWeight: 800, textTransform: "none", borderRadius: 1.5, bgcolor: D.brandBg }}>
-                  Infinite Run
+                  Continue Infinite run
                 </Button>
               </Stack>
             </Stack>

@@ -5,6 +5,18 @@ Three pieces: **Supabase** (database/auth), the **client** (React), and the
 stores each run's market and is the only thing that can advance a run's day,
 so the game can't be played without it.
 
+### One Infinite run per player (2026-11-30)
+
+Apply `supabase/migrations/202611300001_single_infinite_run.sql`, then deploy the
+client. Infinite mode resumes the player's existing run, preserving its day,
+cash, holdings and market phase. For players with legacy duplicates, the most
+recently started Infinite run is kept as the continuing run, matching the
+leaderboard; no rows are deleted.
+Only Infinite saves from that run's seed can be restored. Challenge saves restore
+into a separate challenge session so they cannot overwrite the Infinite run.
+Loading a challenge save from Infinite mode starts a challenge and counts toward
+the existing daily challenge limit.
+
 ### Forward-simulated market opening (2026-11-21)
 
 For the varied-candle update, deploy the API with engine 4 support before applying
