@@ -108,8 +108,12 @@ type GameContextValue = {
   getTradeQuote: (stock: Stock, tradeType: "buy" | "sell", quantity?: number) => {
     basePrice: number; effectivePrice: number; slippage: number; total: number;
   };
-  /** Start a challenge or resume the player's only Infinite run. */
-  resetAccount: (mode?: GameMode) => Promise<boolean>;
+  /**
+   * Start a challenge or resume the player's only Infinite run. With
+   * `{ fresh: true }`, replace an unranked Infinite run with a fresh ranked one
+   * (the server allows this at most once every 7 days).
+   */
+  resetAccount: (mode?: GameMode, options?: { fresh?: boolean }) => Promise<boolean>;
   /** Spend cash (negative amounts only). Resolves false if it was refused. */
   addCash: (amount: number) => Promise<boolean>;
   addToWatchlist: (stock: Stock) => Promise<void>;
@@ -821,16 +825,16 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     [executeTrade]
   );
 
-  const resetAccount = useCallback(async (mode: GameMode = gameMode) => {
+  const resetAccount = useCallback(async (mode: GameMode = gameMode, options?: { fresh?: boolean }) => {
     if (!user || !beginAction()) return false;
     const nextMode = normalizeGameMode(mode);
 
     setLoading(true);
     try {
       // Infinite mode resumes the existing run; only new runs get a new seed.
-      const { data, error: resetError } = await supabase.rpc("start_new_game_with_mode", {
-        target_game_mode: nextMode,
-      });
+      const { data, error: resetError } = options?.fresh && nextMode === "infinite"
+        ? await supabase.rpc("restart_infinite_run")
+        : await supabase.rpc("start_new_game_with_mode", { target_game_mode: nextMode });
       if (resetError) throw resetError;
 
       const nextSession = data as GameSession;

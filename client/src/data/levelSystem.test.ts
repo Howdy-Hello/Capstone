@@ -41,10 +41,12 @@ test("matches at every exact level boundary", () => {
     const floorXp = getTotalXpForLevel(level);
     expect(getPlayerLevel(floorXp).level).toBe(level);
     expect(sqlPlayerLevelFromXp(floorXp)).toBe(level);
-    if (floorXp > 0) {
-      expect(getPlayerLevel(floorXp - 1).level).toBe(level - 1);
-      expect(sqlPlayerLevelFromXp(floorXp - 1)).toBe(level - 1);
-    }
+  }
+  // One XP below each later level's floor is still the previous level.
+  for (let level = 2; level <= 15; level += 1) {
+    const belowFloor = getTotalXpForLevel(level) - 1;
+    expect(getPlayerLevel(belowFloor).level).toBe(level - 1);
+    expect(sqlPlayerLevelFromXp(belowFloor)).toBe(level - 1);
   }
 });
 

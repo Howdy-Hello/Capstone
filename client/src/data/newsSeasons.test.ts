@@ -39,13 +39,15 @@ test("the first season is still the selection 30-day runs were built on", () => 
 
 test("later-season stories have their own ids and land inside their season", () => {
   const seen = new Set<string>();
+  const laterSeasonIds: string[] = [];
   for (let day = 1; day <= 120; day += 1) {
     for (const news of getNewsForGameDay(day, "SEASONIDS")) {
       expect(seen.has(news.newsId)).toBe(false);
       seen.add(news.newsId);
-      if (news.arcKey && day > STORY_ARC_SEASON_DAYS) expect(news.newsId).toMatch(/_s\d+$/);
+      if (news.arcKey && day > STORY_ARC_SEASON_DAYS) laterSeasonIds.push(news.newsId);
     }
   }
+  expect(laterSeasonIds.filter((id) => !/_s\d+$/.test(id))).toEqual([]);
 });
 
 test("the shared infinite script shows the rewritten wording", () => {

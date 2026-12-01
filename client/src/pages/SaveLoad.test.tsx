@@ -43,8 +43,10 @@ beforeEach(async () => {
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
-  await act(async () => { root.render(<SaveLoad />); });
+  await act(async () => { mountPage(); });
 });
+// Every test starts from a freshly mounted page (React root, not testing-library).
+function mountPage() { root.render(<SaveLoad />); }
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); });
 
 async function save() {

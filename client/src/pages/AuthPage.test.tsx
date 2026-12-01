@@ -20,8 +20,10 @@ beforeEach(async () => {
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
-  await act(async () => { root.render(<AuthPage />); });
+  await act(async () => { mountPage(); });
 });
+// Every test starts from a freshly mounted page (React root, not testing-library).
+function mountPage() { root.render(<AuthPage />); }
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); });
 
 async function fill(input: HTMLInputElement, value: string) {

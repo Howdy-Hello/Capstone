@@ -5,6 +5,15 @@ Three pieces: **Supabase** (database/auth), the **client** (React), and the
 stores each run's market and is the only thing that can advance a run's day,
 so the game can't be played without it.
 
+### Fair ranked runs (2026-12-01)
+
+Apply `supabase/migrations/202612010001_fair_ranked_runs.sql` after
+`202611300001_single_infinite_run.sql`, then deploy the client (the new
+"Start fresh ranked run" button calls `restart_infinite_run`). Only a player's
+first 30-Day Challenge in any 24 hours is ranked; the rest are practice. An
+unranked Infinite run can be replaced by a fresh ranked one at most once every
+7 days; ranked runs can't be restarted. Test: `supabase/tests/fair_ranked_runs.sql`.
+
 ### One Infinite run per player (2026-11-30)
 
 Apply `supabase/migrations/202611300001_single_infinite_run.sql`, then deploy the

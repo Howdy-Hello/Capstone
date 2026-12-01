@@ -41,11 +41,8 @@ test("holds across a spread of balances and prices", () => {
     for (const price of [1.25, 37, 100, 199.99]) {
       const total = quoteTotal(cash, price);
       const max = getMaxAffordableQuantity(cash, price, total);
-      if (max === 0) {
-        expect(total(1)).toBeGreaterThan(cash);
-        continue;
-      }
-      expect(total(max)).toBeLessThanOrEqual(cash);
+      // max is the largest affordable quantity; 0 means not even one share fits.
+      expect(max === 0 || total(max) <= cash).toBe(true);
       expect(total(max + 1)).toBeGreaterThan(cash);
     }
   }

@@ -80,7 +80,7 @@ export default function Game() {
   const [tradeMessage, setTradeMessage] = useState("");
   const [tradeDialog, setTradeDialog] = useState<{ stock: Stock; mode: "buy" | "sell" } | null>(null);
   // BUG-054: starting a run pauses the current one for good, so it is confirmed.
-  const [newRunConfirm, setNewRunConfirm] = useState<GameMode | null>(null);
+  const [newRunConfirm, setNewRunConfirm] = useState<GameMode | "fresh_infinite" | null>(null);
   const [stockSort, setStockSort] = useState<StockSort>("default");
   const [sortAnchor, setSortAnchor] = useState<HTMLElement | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -333,7 +333,9 @@ export default function Game() {
     // Close first: resetAccount puts the page into its loading state, and a
     // refusal (e.g. the daily run cap) is shown in the page's error banner.
     setNewRunConfirm(null);
-    void trading.resetAccount(mode);
+    void (mode === "fresh_infinite"
+      ? trading.resetAccount("infinite", { fresh: true })
+      : trading.resetAccount(mode));
   };
   const dismissTutorial = () => {
     if (user) updateTutorialProgress(user.id, { prompted: true });
@@ -518,23 +520,28 @@ export default function Game() {
       )}
       <ConfirmDialog
         open={newRunConfirm !== null}
-        title={newRunConfirm === "limited_30" ? "Start a new 30-Day run?" : "Return to your Infinite run?"}
-        confirmLabel={newRunConfirm === "limited_30" ? "Start new run" : "Continue Infinite run"}
+        title={newRunConfirm === "limited_30" ? "Start a new 30-Day run?"
+          : newRunConfirm === "fresh_infinite" ? "Start a fresh ranked Infinite run?" : "Return to your Infinite run?"}
+        confirmLabel={newRunConfirm === "limited_30" ? "Start new run"
+          : newRunConfirm === "fresh_infinite" ? "Start fresh run" : "Continue Infinite run"}
         tone="danger"
         secondaryAction={{ label: "Save first", onClick: () => { setNewRunConfirm(null); navigate("/save-load"); } }}
         onConfirm={confirmNewRun}
         onClose={() => setNewRunConfirm(null)}
       >
         <Typography component="p" sx={{ fontSize: 14, color: D.t2, mb: 1.5 }}>
-          {gameMode === "infinite" ? "Your Infinite run will be paused:" : "Your current 30-Day run will be replaced:"}{" "}
+          {newRunConfirm === "fresh_infinite" ? "Your unranked Infinite run will be replaced:"
+            : gameMode === "infinite" ? "Your Infinite run will be paused:" : "Your current 30-Day run will be replaced:"}{" "}
           <Box component="strong" sx={{ color: D.t1 }}>Day {gameDay}, net worth {money(netWorth)}</Box>.
         </Typography>
         <Typography component="p" sx={{ fontSize: 14, color: D.t2 }}>
-          {newRunConfirm === "infinite"
+          {newRunConfirm === "fresh_infinite"
+            ? "This run is unranked, so it can't return to the leaderboard. A fresh run starts on Day 1 with $2,000 and is ranked. You can do this once every 7 days, and this run can't be resumed afterwards."
+            : newRunConfirm === "infinite"
             ? "Your Infinite run continues where you left off. Save this challenge first if you might want to come back to it."
             : gameMode === "infinite"
-              ? "You can return to your Infinite run at any time. The challenge starts on Day 1 with fresh cash and uses one of today's run starts."
-              : "Save it first if you might want to come back to it. The new run starts on Day 1 with fresh cash and uses one of today's run starts."}
+              ? "You can return to your Infinite run at any time. The challenge starts on Day 1 with fresh cash and uses one of today's run starts. Only your first 30-Day run each day counts for the leaderboard."
+              : "Save it first if you might want to come back to it. The new run starts on Day 1 with fresh cash and uses one of today's run starts. Only your first 30-Day run each day counts for the leaderboard."}
         </Typography>
       </ConfirmDialog>
       {DEV_CONSOLE_ENABLED && (
@@ -580,6 +587,12 @@ export default function Game() {
                     {label}
                   </Button>
                 ))}
+                {!isGameComplete && gameMode === "infinite" && trading.ranked === false && (
+                  <Button variant="outlined" startIcon={<RestartAltIcon />} onClick={() => setNewRunConfirm("fresh_infinite")} disabled={newRunDisabled}
+                    sx={{ minHeight: 44, color: D.t2, borderColor: D.borderHi, fontWeight: 700, textTransform: "none", borderRadius: 1.5 }}>
+                    Start fresh ranked run
+                  </Button>
+                )}
               </Stack>
             </Box>
             <Box sx={{ pl: { md: 3 }, borderLeft: { md: `1px solid ${D.border}` } }}>

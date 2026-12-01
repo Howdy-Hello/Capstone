@@ -122,11 +122,9 @@ test.each(['market_open', 'after_hours'])('%s shows today articles with the corr
   expect(trades.every((button) => button.disabled === (phase === 'after_hours'))).toBe(true);
   const next = container.querySelector<HTMLButtonElement>('[data-tour="next-day"]')!;
   expect(next.textContent).toBe(phase === 'market_open' ? 'Close Market' : 'Advance to Next Day');
-  if (phase === 'market_open') {
-    const recap = container.querySelector('[aria-label="Day 2 recap"]')!;
-    expect(recap.textContent).toContain(mockYesterday.headline);
-    expect(recap.textContent).not.toContain(mockNews[0].headline);
-  }
+  const recapText = container.querySelector('[aria-label="Day 2 recap"]')?.textContent ?? '';
+  // The open market recaps yesterday, never today's brief.
+  expect(phase !== 'market_open' || (recapText.includes(mockYesterday.headline) && !recapText.includes(mockNews[0].headline))).toBe(true);
   await act(async () => { next.click(); });
   expect(mockClose).toHaveBeenCalledTimes(phase === 'market_open' ? 1 : 0);
   expect(mockAdvance).toHaveBeenCalledTimes(phase === 'after_hours' ? 1 : 0);

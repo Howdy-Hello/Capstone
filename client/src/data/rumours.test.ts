@@ -7,22 +7,20 @@ function followUpFor(rumour: MarketNews, seed: string) {
 }
 
 test("every rumour is settled the next day by its hidden truth", () => {
-  let falseRumours = 0;
+  const falseRumours: Array<{ claimed: number; disputed: number }> = [];
   for (const seed of SEEDS) {
     for (let day = 4; day <= 59; day += 1) {
       for (const rumour of getNewsForGameDay(day, seed).filter((item) => item.isRumor && item.newsId.startsWith("news_"))) {
         const followUp = followUpFor(rumour, seed);
         expect(followUp).toBeDefined();
         expect(followUp!.headline).toMatch(rumour.isAccurate ? /confirms/ : /disputes/);
-        if (!rumour.isAccurate) {
-          falseRumours += 1;
-          // The dispute gives back the whole move the false claim caused.
-          expect(followUp!.actualImpact).toBeCloseTo(-rumour.actualImpact, 10);
-        }
+        if (!rumour.isAccurate) falseRumours.push({ claimed: rumour.actualImpact, disputed: followUp!.actualImpact });
       }
     }
   }
-  expect(falseRumours).toBeGreaterThan(0);
+  expect(falseRumours.length).toBeGreaterThan(0);
+  // The dispute gives back the whole move the false claim caused.
+  for (const { claimed, disputed } of falseRumours) expect(disputed).toBeCloseTo(-claimed, 10);
 });
 
 test("a true report is never disputed", () => {

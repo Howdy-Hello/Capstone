@@ -16,8 +16,10 @@ test("simulates exactly 15 days forward without pulling prices back to their sta
     expect(history.map((row) => row.game_day)).toEqual(Array.from({ length: 15 }, (_, i) => FIRST_MARKET_DAY + i));
     expect(history[0].open_price).toBe(stock.startingPrice);
     expect(history[14].close_price).not.toBe(stock.startingPrice);
-    history.forEach((row, index) => {
-      if (index > 0) expect(row.open_price).toBe(history[index - 1].close_price);
+    history.slice(1).forEach((row, index) => {
+      expect(row.open_price).toBe(history[index].close_price);
+    });
+    history.forEach((row) => {
       expect(row.high_price).toBeGreaterThanOrEqual(Math.max(row.open_price, row.close_price));
       expect(row.low_price).toBeLessThanOrEqual(Math.min(row.open_price, row.close_price));
       expect(row.low_price).toBeGreaterThan(0);

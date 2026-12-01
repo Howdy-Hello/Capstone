@@ -179,7 +179,7 @@ export default function Leaderboard() {
             <Box>
               <Typography component="h1" sx={{ fontSize: { xs: 26, md: 32 }, fontWeight: 900, color: D.t1, letterSpacing: "-0.02em" }}>Leaderboard</Typography>
               <Typography sx={{ fontSize: 14, color: D.t2, mt: 0.5 }}>
-                {isThirtyDay ? "Completed 30-day challenges ranked by final net worth." : "Infinite runs ranked by each player's current net worth."}
+                {isThirtyDay ? "Completed 30-day challenges ranked by final net worth. Only each player's first challenge of the day is ranked." : "Infinite runs ranked by each player's current net worth."}
               </Typography>
             </Box>
             <Box sx={{ ...CARD, p: 2.5, minWidth: 240 }}>
@@ -383,7 +383,7 @@ export default function Leaderboard() {
                       {isThirtyDay ? "30-Day Run Rankings" : "Full Leaderboard"}
                     </Typography>
                     <Typography sx={{ fontSize: 14, color: D.t3 }}>
-                      {isThirtyDay ? "Every completed challenge is ranked by its Day-30 finish." : "Each player's latest infinite run ranked by current net worth."}
+                      {isThirtyDay ? "Each day's first completed challenge is ranked by its Day-30 finish." : "Each player's latest infinite run ranked by current net worth."}
                     </Typography>
                   </Box>
                   <Stack direction="row" spacing={1} alignItems="center">

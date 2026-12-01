@@ -14,11 +14,12 @@ beforeEach(async () => {
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  await act(async () => { root.render(<InvestingPath />); });
 });
+const mountPath = () => act(async () => { root.render(<InvestingPath />); });
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); });
 
-test("section headings follow the page's h1 without skipping levels", () => {
+test("section headings follow the page's h1 without skipping levels", async () => {
+  await mountPath();
   const headings = Array.from(container.querySelectorAll("h1, h2, h3, h4, h5, h6"));
   const levels = headings.map((h) => Number(h.tagName.slice(1)));
   // axe heading-order: under the page's h1, start at h2 and never go more than one level deeper.

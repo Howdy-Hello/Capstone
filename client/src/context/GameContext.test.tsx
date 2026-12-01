@@ -137,6 +137,20 @@ test('returning to Infinite mode preserves its day, cash, holdings and closed ma
   expect(advanceSessionDay).not.toHaveBeenCalled();
 });
 
+test('a fresh Infinite restart calls the restart RPC, not the resume one', async () => {
+  mockRpc.mockImplementationOnce(async () => {
+    mockSession = { ...mockSession, id: 'fresh-infinite', game_mode: 'infinite', current_day: 1, cash_balance: 2000, ranked: true };
+    mockHoldings = [];
+    return { data: mockSession, error: null };
+  });
+
+  await act(async () => { expect(await game.resetAccount('infinite', { fresh: true })).toBe(true); });
+
+  expect(mockRpc.mock.calls[mockRpc.mock.calls.length - 1][0]).toBe('restart_infinite_run');
+  expect(game.sessionId).toBe('fresh-infinite');
+  expect(game.gameDay).toBe(1);
+});
+
 test('rapid trade clicks share one in-flight guard and failed trades preserve cash', async () => {
   const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
   await act(async () => {

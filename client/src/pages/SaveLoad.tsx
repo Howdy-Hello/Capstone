@@ -50,7 +50,7 @@ type SaveSlot = {
 };
 
 const UNRANKED_NOTE =
-  "This run is now unranked: the save is from before the furthest day you've already played on this market, or from an unranked run. You can keep playing; it just won't appear on the leaderboards.";
+  "This run is now unranked: the save is from before the furthest day you've already played on this market, or from an unranked run. You can keep playing; it just won't appear on the leaderboards. Infinite players can start a fresh ranked run once every 7 days.";
 
 export default function SaveLoad() {
   usePageTitle("Save & load");
@@ -398,7 +398,7 @@ export default function SaveLoad() {
               </Typography>
               {definitelyUnranked ? (
                 <Typography sx={{ fontSize: 14, fontWeight: 800, color: D.amber }}>
-                  Loading this save will remove this run from the leaderboards (unranked).
+                  Loading this save will remove this run from the leaderboards (unranked).{slot.game_mode === "infinite" ? " To rank again you'd need to start a fresh Infinite run from Day 1 (once every 7 days)." : ""}
                 </Typography>
               ) : conditionalUnranked ? (
                 <Typography sx={{ fontSize: 14, color: D.t2 }}>
